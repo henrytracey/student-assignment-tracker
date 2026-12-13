@@ -1,0 +1,25 @@
+name: CI
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test the API
+        working-directory: backend
+        run: |
+          npm ci
+          npm test
+      - name: Test and build the frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm test
+          npm run build

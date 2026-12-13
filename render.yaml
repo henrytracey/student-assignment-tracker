@@ -1,0 +1,44 @@
+services:
+  - type: web
+    name: cad-assignment-tracker-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/assignments
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_ORIGIN
+        value: https://cad-assignment-tracker.onrender.com
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cad-assignment-tracker-db
+          property: connectionString
+
+  - type: web
+    name: cad-assignment-tracker
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: cad-assignment-tracker-api
+          envVarKey: RENDER_EXTERNAL_URL
+
+databases:
+  - name: cad-assignment-tracker-db
+    plan: free
+    region: frankfurt
+    ipAllowList: []
