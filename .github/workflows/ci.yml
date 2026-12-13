@@ -23,3 +23,18 @@ jobs:
           npm ci
           npm test
           npm run build
+
+  deploy-frontend:
+    needs: checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Render frontend deploy
+        env:
+          RENDER_FRONTEND_DEPLOY_HOOK: ${{ secrets.RENDER_FRONTEND_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$RENDER_FRONTEND_DEPLOY_HOOK" ]; then
+            echo "Configure the RENDER_FRONTEND_DEPLOY_HOOK repository secret."
+            exit 1
+          fi
+          curl --request POST --silent --fail --max-time 30 --output /dev/null "$RENDER_FRONTEND_DEPLOY_HOOK"
