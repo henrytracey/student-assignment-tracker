@@ -74,7 +74,7 @@ function App() {
 
   return (
     <main className="container py-5" style={{ maxWidth: '850px' }}>
-      <h1 className="mb-4">Assignment Tracker</h1>
+      <h1 className="mb-4">Student Assignment Tracker</h1>
       {!loading && !loadError && (
         <dl className="row g-2 mb-4" aria-label="Deadline summary">
           {[
